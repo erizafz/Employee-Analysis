@@ -165,7 +165,7 @@ if st.sidebar.button("Analysis"):
 
     # 🔹 Panggil model LLM lokal
     response = ollama.chat(
-        model="mistral",
+        model="llama3",
         messages=[{"role": "user", "content": prompt}]
     )
 

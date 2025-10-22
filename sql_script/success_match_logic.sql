@@ -277,4 +277,3 @@ table_final AS (
     LEFT JOIN top_tv tvv ON tvv.employee_id = e.employee_id
     LEFT JOIN perf_2025 r ON r.employee_id = e.employee_id
 )
-
