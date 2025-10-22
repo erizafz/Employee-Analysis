@@ -18,7 +18,8 @@ def get_table(sql_query):
 st.set_page_config(page_title="Employee Analysis", layout="wide")
 
 st.title("Employee Analysis")
-st.write("Input data in Talent Input and run button 'Analysis' to get Generate AI Job Profile and analysis of employees")
+st.write("Input data in the Talent Input and press the 'Analysis' button to generate the AI Job Profile "
+"and analysis of employees based on the job role and employee ID entered, comparing them to high-performing employees.")
 
 # --- Sidebar Inputs ---
 st.sidebar.header("Talent Inputs")
@@ -67,7 +68,10 @@ if st.sidebar.button("Analysis"):
                 ORDER BY match_rate DESC"""
     df_main = get_table(query_main)
 
-    st.subheader("📊 Benchmark Results")
+    st.subheader("📊 Results")
+    st.write("This table contains employees with a rating of 5 and previously selected employees. " \
+    "The match_rate indicates the comparison value between the performance of the employee and " \
+    "the median of high-performing employees.")
     st.dataframe(df_main)
 
     # ============== Visualisasi ============== #
@@ -91,12 +95,12 @@ if st.sidebar.button("Analysis"):
     import matplotlib.pyplot as plt
     import seaborn as sns
     # Plot
-    plt.figure(figsize=(8, 5))
+    plt.figure(figsize=(12, 5))
     sns.barplot(data=df_tgv_summary, x='tgv', y='tgv_match_rate', hue='category')
     plt.title('TGV Match Rate: Benchmark vs Selected Employees')
     plt.ylabel('Match Rate (%)')
     plt.xlabel('Talent Group Variable (TGV)')
-    plt.xticks(rotation=45)
+    plt.xticks(rotation=75)
     st.pyplot(plt)
 
     st.write("")
@@ -167,145 +171,3 @@ if st.sidebar.button("Analysis"):
 
     st.markdown("## AI-Generated Job Profile")
     st.write(response["message"]["content"])
-
-# ################### Bagian AI ################
-# # ==========================================
-# # Step 3: AI Talent Match Dashboard
-# # ==========================================
-
-# import streamlit as st
-# import pandas as pd
-# import numpy as np
-# from sqlalchemy import create_engine
-# import plotly.express as px
-# import plotly.graph_objects as go
-# import openai
-
-# # ==========================================
-# # 1️⃣ CONFIGURATIONS
-# # ==========================================
-# st.set_page_config(page_title="Talent Match Intelligence", layout="wide")
-
-
-# # ==========================================
-# # 2️⃣ PAGE HEADER
-# # ==========================================
-# st.title("🎯 Talent Match Intelligence Dashboard")
-# st.markdown("""
-# Dashboard ini membantu mengidentifikasi **pola kesuksesan karyawan** dan menghitung 
-# **match rate** kandidat terhadap benchmark performa tinggi.
-# """)
-
-# # ==========================================
-# # 3️⃣ USER INPUTS
-# # ==========================================
-# st.sidebar.header("🧩 Job Parameters")
-
-# role_name = st.sidebar.text_input("Role Name", "Data Analyst")
-# job_level = st.sidebar.selectbox("Job Level", ["Junior", "Middle", "Senior"], index=1)
-# role_purpose = st.sidebar.text_area("Role Purpose", "Analyze and visualize company data to support strategic decisions.")
-
-# benchmark_ids = st.sidebar.text_input("Benchmark Employee IDs (comma separated)", "312,335,175")
-# benchmark_list = [x.strip() for x in benchmark_ids.split(",") if x.strip()]
-
-# # Button to trigger refresh
-# run_analysis = st.sidebar.button("Run Talent Match Analysis")
-
-# # ==========================================
-# # 4️⃣ LOAD SQL LOGIC
-# # ==========================================
-# def run_match_query(benchmark_ids):
-#     with open("sql_script/success_match_logic.sql", "r") as f:
-#         sql = f.read()
-#     # Replace placeholder
-#     sql = sql.replace(":benchmark_ids", "(" + ",".join(benchmark_ids) + ")")
-#     df = get_table(sql)
-#     return df
-
-# if run_analysis:
-#     with st.spinner("Running SQL Talent Match Analysis..."):
-#         df_match = run_match_query(benchmark_list)
-
-#     st.success("✅ Analysis Completed!")
-#     st.subheader("📊 Ranked Candidate Match Results")
-#     st.dataframe(df_match)
-
-#     # ==========================================
-#     # 5️⃣ VISUALIZATIONS
-#     # ==========================================
-
-#     # 1. Final Match Rate Distribution
-#     fig1 = px.histogram(df_match, x="final_match_rate", nbins=20, title="Final Match Rate Distribution", color_discrete_sequence=["#2E86AB"])
-#     st.plotly_chart(fig1, use_container_width=True)
-
-#     # 2. Top 10 Candidates
-#     top10 = df_match.sort_values("final_match_rate", ascending=False).head(10)
-#     fig2 = px.bar(top10, x="fullname", y="final_match_rate", color="final_match_rate",
-#                   title="Top 10 Candidates by Match Rate", color_continuous_scale="Blues")
-#     st.plotly_chart(fig2, use_container_width=True)
-
-#     # 3. Radar Chart for Top 1 Candidate
-#     st.subheader("🧭 Radar Chart - Talent Variable Match")
-#     top_candidate = df_match.iloc[0]
-#     tgv_details = pd.DataFrame(top_candidate["tgv_details"])
-#     categories = tgv_details["tgv_name"].tolist()
-#     values = tgv_details["tgv_match_rate"].tolist()
-#     values += values[:1]
-#     categories += categories[:1]
-#     angles = np.linspace(0, 2*np.pi, len(categories))
-
-#     radar_fig = go.Figure()
-#     radar_fig.add_trace(go.Scatterpolar(
-#         r=values,
-#         theta=categories,
-#         fill='toself',
-#         name=top_candidate["fullname"]
-#     ))
-#     radar_fig.update_layout(
-#         polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
-#         title=f"Talent Group Match - {top_candidate['fullname']}"
-#     )
-#     st.plotly_chart(radar_fig, use_container_width=True)
-
-#     # ==========================================
-#     # 6️⃣ AI-GENERATED JOB PROFILE
-#     # ==========================================
-#     st.subheader("🤖 AI-Generated Job Profile")
-
-#     prompt = f"""
-#     Create a professional job description for role: {role_name}, level: {job_level}.
-#     Role purpose: {role_purpose}.
-#     Highlight the required competencies, behavioral traits, and cognitive strengths
-#     based on top performer benchmarks.
-#     """
-#     OPENAI_API_KEY = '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'
-#     openai.api_key = st.secrets["OPENAI_API_KEY"]  # set this in Streamlit Cloud or local secrets.toml
-
-#     with st.spinner("Generating job profile using AI..."):
-#         response = openai.ChatCompletion.create(
-#             model="gpt-4o-mini",
-#             messages=[
-#                 {"role": "system", "content": "You are an HR analyst specialized in competency modeling."},
-#                 {"role": "user", "content": prompt}
-#             ],
-#             temperature=0.6,
-#             max_tokens=500
-#         )
-
-#     ai_text = response["choices"][0]["message"]["content"]
-#     st.markdown(ai_text)
-
-#     # ==========================================
-#     # 7️⃣ SUMMARY INSIGHT
-#     # ==========================================
-#     st.subheader("📈 Summary Insights")
-#     st.markdown(f"""
-#     - **Top Candidate:** {top_candidate['fullname']}  
-#     - **Overall Match:** {top_candidate['final_match_rate']}%  
-#     - **Strongest TGV:** {tgv_details.loc[tgv_details['tgv_match_rate'].idxmax(), 'tgv_name']}  
-#     - **Development Area:** {tgv_details.loc[tgv_details['tgv_match_rate'].idxmin(), 'tgv_name']}
-#     """)
-
-# else:
-#     st.info("Masukkan parameter di sidebar dan klik **Run Talent Match Analysis** untuk memulai.")
-

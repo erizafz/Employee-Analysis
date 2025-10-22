@@ -1,5 +1,5 @@
 WITH 
--- 1️⃣ Performance rating 
+-- Performance rating 
 -- menghitung rata-rata 2021–2024 untuk mengisi nilai kosong tahun 2025
 perf_avg AS (
     SELECT 
@@ -18,7 +18,7 @@ perf_2025 AS (
     WHERE p.year = 2025
 ),
 
--- 2️⃣ Competency score
+-- Competency score
 -- menghitung rata-rata 2021–2024 untuk mengisi nilai kosong 2025
 comp_avg AS (
     SELECT 
@@ -46,7 +46,7 @@ comp_with_pillar AS (
     LEFT JOIN dim_competency_pillars p ON c.pillar_code = p.pillar_code
 ),
 
--- 3️⃣ DISC tags 
+-- DISC tags 
 disc_map AS (
     SELECT 'D' AS code, 'Dominance' AS subtest UNION ALL
     SELECT 'I', 'Influence' UNION ALL
@@ -106,7 +106,7 @@ psych_mbti AS (
     LEFT JOIN mbti_map mm ON mm.subtest = ms.subtest
 ),
 
--- 5️⃣ Gabung semua aspek psikologis
+-- Gabung semua aspek psikologis
 psych_score AS (
     SELECT 
         employee_id,
@@ -123,7 +123,7 @@ psych_score AS (
     ) AS v(tv, score)
 ),
 
--- 6️⃣ PAPI scores pivot (satu baris per employee)
+-- PAPI scores pivot (satu baris per employee)
 papi AS (
     SELECT 
         employee_id,
@@ -132,7 +132,7 @@ papi AS (
     FROM papi_scores
 ),
 
--- 7️⃣ Strengths
+-- Strengths
 strength_subtests AS (
     SELECT "Sub-test" AS theme 
     FROM "TV_TGV"
@@ -148,7 +148,7 @@ clifton_strengths AS (
     LEFT JOIN strengths st ON st.employee_id = e.employee_id AND st.theme = s.theme
 ),
 
--- 8️⃣ Gabungkan semua tv
+-- Gabungkan semua tv
 final_union AS (
     SELECT * FROM comp_with_pillar
     UNION ALL
@@ -175,7 +175,7 @@ final AS (
     LEFT JOIN "TV_TGV" g ON g."Sub-test" = t.tv
 ),
 
--- 1️⃣ BASELINE AGGREGATION: median benchmark per TV
+-- BASELINE AGGREGATION: median benchmark per TV
 benchmark_baseline AS (
     SELECT 
         f.tv,
@@ -193,7 +193,7 @@ benchmark_baseline AS (
     GROUP BY f.tv, t."Test as Talent Variable (TV)"
 ),
 
--- 2️⃣ TV MATCH RATE (Employee × TV)
+-- TV MATCH RATE (Employee × TV)
 tv_match AS (
     SELECT 
         a.employee_id,
@@ -212,7 +212,7 @@ tv_match AS (
     LEFT JOIN benchmark_baseline b ON a.tv = b.tv
 ),
 
--- 3️⃣ TGV MATCH RATE (Employee × TGV)
+-- TGV MATCH RATE (Employee × TGV)
 tgv_match AS (
     SELECT 
         employee_id,
@@ -222,7 +222,7 @@ tgv_match AS (
     GROUP BY employee_id, tgv
 ),
 
--- 4️⃣ FINAL MATCH RATE (Employee)
+-- FINAL MATCH RATE (Employee)
 final_match AS (
     SELECT 
         employee_id,
